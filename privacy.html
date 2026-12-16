@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; img-src 'self' data:; frame-src 'none'; object-src 'none'">
+  <title>Privacy · Health Data Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("health.theme") || "dark"; } catch { /* default theme */ }</script>
+</head>
+<body>
+  <main class="legal">
+    <p><a href="index.html">← Back to Health Data Visualizer</a> · <a href="confidentialite.html" lang="fr">Version française</a></p>
+    <h1>Privacy and disclaimer</h1>
+
+    <h2>In short</h2>
+    <ul>
+      <li>Your Apple Health export is read by your browser, on your device. It is not sent anywhere.</li>
+      <li>There is no account, no cookie, no analytics tool and no advertising.</li>
+      <li>The author of the app has no access to your data.</li>
+    </ul>
+
+    <h2>What is kept in your browser</h2>
+    <ul>
+      <li><strong>The data from your export:</strong> weight, steps, sleep, heart, etc., plus your year and month of birth and your sex, which are used for the VO2 max reference values.</li>
+      <li><strong>Your weight milestones</strong>, if you add any.</li>
+      <li><strong>Your settings:</strong> language, period shown, theme and card order.</li>
+    </ul>
+    <p>This information stays there so that you do not have to import your export at every visit. Anyone using the same session on your device can see it: on a shared computer, delete it after use.</p>
+
+    <h2>How to delete everything</h2>
+    <ul>
+      <li>The <strong>“Clear”</strong> button deletes the imported data. Your milestones and settings remain.</li>
+      <li>To delete everything, remove <strong>this site's data</strong> in your browser settings.</li>
+    </ul>
+
+    <h2>What the hosting provider sees</h2>
+    <p>As with any website, the provider hosting this page may record technical information about your visit, such as the IP address, the date and the browser used. It receives neither your file nor your health data.</p>
+    <!-- TO COMPLETE BEFORE GOING ONLINE: name, address and privacy policy link of the hosting provider, and a way to contact the author. -->
+
+    <h2>This is not medical advice</h2>
+    <p>Health Data Visualizer helps you read trends. It is not a medical device: it makes no diagnosis and does not replace a health professional. The summaries compare your data with general reference values, which may not apply to you. Measurements from a watch or a scale are estimates, and the app may contain errors.</p>
+    <p><strong>Never change a treatment because of what you read here.</strong> If a value or a symptom worries you, talk to a doctor. In an emergency, call the emergency services (112 in Europe, 911 in the US).</p>
+
+    <h2>Author and licence</h2>
+    <p>App created by <strong>Honeyrik</strong>, free and under the <a href="LICENSE">MIT licence</a>, without any warranty. The charts use Apache ECharts (<a href="vendor/LICENSE-echarts.txt">Apache 2.0 licence</a>).</p>
+    <p>This project is independent: it is neither affiliated with nor endorsed by Apple. Apple, iPhone and Apple Watch are trademarks of Apple Inc.</p>
+
+    <p class="hint">Last updated: 16 December 2026</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Confidentialité : le navigateur bloque toute requête de données, tout formulaire et toute image vers l'extérieur -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; img-src 'self' data: blob:; frame-src 'none'; object-src 'none'">
+  <title>Health Data Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="name"><h1>Health Data Visualizer</h1><span class="badge">Bêta v0.1</span></div>
+      <span class="sub">Compatible avec les exports de l'app Santé d'Apple</span>
+    </div>
+    <div class="period-info">
+      <div class="lang" id="lang" role="group" aria-label="Langue / Language">
+        <button data-lang="fr" title="Français" aria-label="Français"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#002395" d="M0 0h10v20H0z"/><path fill="#ED2939" d="M20 0h10v20H20z"/></svg></button>
+        <button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="m0 0 60 40M60 0 0 40"/><path stroke="#C8102E" stroke-width="3" d="m0 0 60 40M60 0 0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#C8102E" stroke-width="8" d="M30 0v40M0 20h60"/></svg></button>
+      </div>
+      <button class="ghost" id="themeToggle" title="Changer de thème">◐</button>
+      <button class="ghost" id="layoutReset" title="Remettre les cartes et les sections dans l'ordre d'origine" hidden>↺ Disposition</button>
+      <span class="range" id="range"></span>
+    </div>
+    <nav class="periods" aria-label="Période">
+      <div class="seg" id="periods" role="radiogroup">
+        <button data-p="7d" data-long="7 jours">7 j</button>
+        <button data-p="15d" data-long="15 jours">15 j</button>
+        <button data-p="1m" data-long="1 mois">1 mois</button>
+        <button data-p="3m" data-long="3 mois">3 mois</button>
+        <button data-p="6m" data-long="6 mois">6 mois</button>
+        <button data-p="1y" data-long="1 an">1 an</button>
+        <button data-p="2y" data-long="2 ans">2 ans</button>
+        <button data-p="3y" data-long="3 ans">3 ans</button>
+        <button data-p="4y" data-long="4 ans">4 ans</button>
+        <button data-p="5y" data-long="5 ans">5 ans</button>
+        <button data-p="10y" data-long="10 ans">10 ans</button>
+        <button data-p="15y" data-long="15 ans">15 ans</button>
+      </div>
+    </nav>
+    <div class="pair actions">
+      <button class="btn primary" id="importBtn" title="Importer export.zip (ou glisser le fichier dans la page)">Importer un export.zip</button>
+      <input type="file" id="importInput" accept=".zip,application/zip" hidden>
+      <button class="btn" id="clearBtn" title="Effacer les données importées dans ce navigateur" hidden>Vider</button>
+    </div>
+  </header>
+
+  <p class="privacy" id="privacy"><span aria-hidden="true">🔒</span> <span><strong>Tes données restent sur ton appareil.</strong> Ton export est lu et gardé uniquement dans ce navigateur : rien n'est envoyé ni conservé sur un serveur. « Vider » efface les données importées. <a href="confidentialite.html">En savoir plus</a></span></p>
+
+  <div class="import-notice" id="importNotice" hidden></div>
+
+  <section class="empty-state" id="emptyState" hidden>
+    <h2>Aucune donnée pour l'instant</h2>
+    <p>Glisse ici le fichier <code>export.zip</code> de l'app Santé de l'iPhone, ou clique sur « Importer un export.zip ».</p>
+    <p class="hint">Le fichier est lu sur ce PC, rien n'est envoyé sur Internet.</p>
+  </section>
+
+  <main>
+    <div id="iphoneView">
+    <section class="kpis" id="kpis"></section>
+
+    <section class="block" data-block="body">
+    <h2 class="section-title">Corps</h2>
+    <div class="grid">
+      <article class="card span-2" data-card="weight">
+        <header><div><h3>Poids</h3><p class="hint" data-gran>kg</p></div><button class="ghost" id="goalsBtn">Jalons</button><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chWeight"></div>
+      </article>
+      <article class="card" data-card="fat">
+        <header><div><h3>Masse grasse</h3><p class="hint" data-gran>%</p></div><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chFat"></div>
+      </article>
+    </div>
+    <aside class="coach" data-coach="body" aria-label="Débrief Corps"></aside>
+    </section>
+
+    <section class="block" data-block="heart">
+    <h2 class="section-title">Cœur</h2>
+    <div class="grid">
+      <article class="card span-2" data-card="hr">
+        <header><div><h3>Fréquence cardiaque</h3><p class="hint" data-gran>plage min–max, moyenne et FC au repos · normal au repos : 60–100 bpm</p></div><button class="ghost tbl">Données</button></header>
+        <div class="legend" data-legend="hr"></div>
+        <div class="chart" id="chHr"></div>
+      </article>
+      <article class="card" data-card="hrv">
+        <header><div><h3>Variabilité cardiaque (VFC)</h3><p class="hint" data-gran>SDNN, ms</p></div><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chHrv"></div>
+      </article>
+      <article class="card span-2" data-card="hrday">
+        <header><div><h3>FC sur une journée</h3><p class="hint">moyenne par 5 min · bandeau = zone normale au repos — clique un jour sur le graphe du dessus</p></div>
+          <select id="selDay" aria-label="Jour"></select></header>
+        <div class="chart" id="chHrDay"></div>
+      </article>
+      <article class="card" data-card="walkhr">
+        <header><div><h3>FC à la marche</h3><p class="hint" data-gran>moyenne, bpm</p></div><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chWalkHr"></div>
+      </article>
+    </div>
+    <aside class="coach" data-coach="heart" aria-label="Débrief Cœur"></aside>
+    </section>
+
+    <section class="block" data-block="bp">
+    <h2 class="section-title">Tension artérielle</h2>
+    <div class="grid">
+      <article class="card span-3" data-card="bp">
+        <header><div><h3>Tension artérielle</h3><p class="hint" data-gran>mmHg · tensiomètre · seuil d'hypertension en automesure : 135 / 85</p></div><button class="ghost tbl">Données</button></header>
+        <div class="legend" data-legend="bp"></div>
+        <div class="chart" id="chBp"></div>
+      </article>
+    </div>
+    <aside class="coach" data-coach="bp" aria-label="Débrief Tension artérielle"></aside>
+    </section>
+
+    <section class="block" data-block="sleep">
+    <h2 class="section-title">Sommeil</h2>
+    <div class="grid">
+      <article class="card span-3" data-card="sleep">
+        <header><div><h3>Durée et phases de sommeil</h3><p class="hint" data-gran>heures par nuit</p></div><button class="ghost tbl">Données</button></header>
+        <div class="legend" data-legend="sleep"></div>
+        <div class="chart" id="chSleep"></div>
+      </article>
+      <article class="card span-2" data-card="hypno">
+        <header><div><h3>Hypnogramme</h3><p class="hint" id="nightInfo">clique une nuit sur le graphe du dessus</p></div>
+          <select id="selNight" aria-label="Nuit"></select></header>
+        <div class="chart" id="chHypno"></div>
+      </article>
+      <article class="card" data-card="stages">
+        <header><div><h3>Répartition des phases</h3><p class="hint">moyenne sur la période</p></div></header>
+        <div class="stages" id="stageSummary"></div>
+      </article>
+    </div>
+    <aside class="coach" data-coach="sleep" aria-label="Débrief Sommeil"></aside>
+    </section>
+
+    <section class="block" data-block="fitness">
+    <h2 class="section-title">Forme</h2>
+    <div class="grid">
+      <article class="card span-3" data-card="vo2">
+        <header><div><h3>VO2 max</h3><p class="hint" data-gran>mL/kg/min · estimation Apple Watch (marches et randos en extérieur) · repères : registre FRIEND 2015, selon l'âge et le sexe</p></div><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chVo2"></div>
+      </article>
+    </div>
+    <aside class="coach" data-coach="fitness" aria-label="Débrief Forme"></aside>
+    </section>
+
+    <section class="block" data-block="activity">
+    <h2 class="section-title">Activité</h2>
+    <div class="grid">
+      <article class="card span-2" data-card="steps">
+        <header><div><h3>Pas</h3><p class="hint" data-gran>par jour</p></div><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chSteps"></div>
+      </article>
+      <article class="card" data-card="energy">
+        <header><div><h3>Énergie active</h3><p class="hint" data-gran>kcal par jour</p></div><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chEnergy"></div>
+      </article>
+    </div>
+    <aside class="coach" data-coach="activity" aria-label="Débrief Activité"></aside>
+    </section>
+
+    <section class="block" data-block="breathing">
+    <h2 class="section-title">Respiration</h2>
+    <div class="grid">
+      <article class="card span-2" data-card="spo2">
+        <header><div><h3>Oxygène sanguin (SpO₂)</h3><p class="hint" data-gran>% · normal : 95–100 %</p></div><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chSpo2"></div>
+      </article>
+      <article class="card" data-card="resp">
+        <header><div><h3>Fréquence respiratoire</h3><p class="hint" data-gran>respirations / min · normal : 12–20</p></div><button class="ghost tbl">Données</button></header>
+        <div class="chart" id="chResp"></div>
+      </article>
+    </div>
+    <aside class="coach" data-coach="breathing" aria-label="Débrief Respiration"></aside>
+    </section>
+
+    <section class="block" data-block="ecg">
+    <h2 class="section-title">Électrocardiogramme</h2>
+    <div class="grid">
+      <article class="card span-3" data-card="ecg">
+        <header><div><h3>Électrocardiogramme</h3><p class="hint" id="ecgInfo"></p></div>
+          <select id="selEcg" aria-label="ECG"></select></header>
+        <div class="chart" id="chEcg"></div>
+      </article>
+    </div>
+    <aside class="coach" data-coach="ecg" aria-label="Débrief Électrocardiogramme"></aside>
+    </section>
+
+    </div>
+
+    <p class="hint disclaimer">Débriefs générés automatiquement à partir de repères généraux : ils aident à lire les tendances mais ne remplacent pas un avis médical.<br>Health Data Visualizer, par Honeyrik · <a href="LICENSE">licence MIT</a> · <a href="confidentialite.html">Confidentialité et avertissement</a></p>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box">
+      <header><h3 id="modalTitle"></h3><button class="ghost" id="modalClose">Fermer</button></header>
+      <div class="table-wrap"><table id="modalTable"></table></div>
+    </div>
+  </div>
+
+  <div id="goalsModal" class="modal" hidden>
+    <div class="modal-box goals-box" role="dialog" aria-modal="true" aria-labelledby="goalsTitle">
+      <header><h3 id="goalsTitle">Jalons de poids</h3><button class="ghost" id="goalsClose">Fermer</button></header>
+      <p class="hint">Enregistrés dans ce navigateur, à part des données importées : « Vider » et un nouvel import n'y touchent pas.</p>
+      <form id="goalsAdd">
+        <label>Poids (kg)<input type="text" inputmode="decimal" id="goalNewWeight" placeholder="80" autocomplete="off"></label>
+        <label>Échéance (facultatif)<input type="date" id="goalNewDate"></label>
+        <button class="primary">Ajouter</button>
+      </form>
+      <p id="goalsMsg" role="status"></p>
+      <p class="hint" id="goalsEmpty">Aucun jalon. Ajoute un premier poids à atteindre ci-dessus.</p>
+      <div class="table-wrap"><table id="goalsTable">
+        <thead><tr><th>Poids (kg)</th><th>Échéance</th><th>État</th><th></th></tr></thead>
+        <tbody id="goalsList"></tbody>
+      </table></div>
+      <footer>
+        <button class="ghost" id="goalsExport" title="Télécharger les jalons dans un fichier">Enregistrer dans un fichier</button>
+        <button class="ghost" id="goalsImport" title="Remplacer les jalons par ceux d'un fichier">Charger un fichier</button>
+        <input type="file" id="goalsFile" accept=".json,application/json" hidden>
+      </footer>
+    </div>
+  </div>
+
+  <div id="importModal" class="modal" hidden>
+    <div class="modal-box import-box" role="status" aria-live="polite">
+      <header><h3 id="importTitle"></h3><button class="ghost" id="importClose" hidden>Fermer</button></header>
+      <p id="importMsg"></p>
+      <div class="progress"><div id="importBar"></div></div>
+    </div>
+  </div>
+  <div class="drop-overlay" aria-hidden="true"><p>Dépose <strong>export.zip</strong> pour mettre à jour le dashboard</p></div>
+
+  <script src="vendor/echarts.min.js"></script>
+  <!-- En premier : traduit la page avant que les autres scripts ne la lisent -->
+  <script src="i18n.js"></script>
+  <script src="health-import.js"></script>
+  <script src="layout.js"></script>
+  <!-- Jalons de départ facultatifs (fichier perso, hors Git), puis gestion des jalons -->
+  <script src="data/goals.js"></script>
+  <script src="goals.js"></script>
+  <!-- Charge coach.js puis app.js une fois les données prêtes -->
+  <script src="import-ui.js"></script>
+</body>
+</html>

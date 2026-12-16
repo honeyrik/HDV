@@ -1,0 +1,8 @@
+data/
+New Datas/
+*.zip
+apple_health_export/
+export.xml
+export_cda.xml
+__pycache__/
+*.pyc

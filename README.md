@@ -4,6 +4,10 @@
 
 *Your Apple Health export, finally readable: charts, trends and plain-language debriefs, 100% in your browser. (English summary [below](#english).)*
 
+**[▶ Essayer la démo (données fictives)](https://honeyrik.github.io/HDV/?demo)** · **[Ouvrir l'app en ligne](https://honeyrik.github.io/HDV/)** · [Try the demo (sample data)](https://honeyrik.github.io/HDV/?demo)
+
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE) ![100 % local](https://img.shields.io/badge/donn%C3%A9es-100%25%20locales-blue) ![Sans build](https://img.shields.io/badge/build-aucun-lightgrey) ![FR / EN](https://img.shields.io/badge/langues-FR%20%7C%20EN-orange)
+
 ![Aperçu du dashboard (données fictives)](docs/screenshot-dark.png)
 <sub>Aperçu avec des données fictives.</sub>
 
@@ -28,6 +32,10 @@ L'app Santé de l'iPhone sait exporter toutes tes données, mais le résultat es
 
 ## Démarrage rapide
 
+**En ligne, sans rien télécharger :** ouvre [honeyrik.github.io/HDV](https://honeyrik.github.io/HDV/) et glisse ton `export.zip`. La page est servie par GitHub Pages, mais ton fichier est lu uniquement dans ton navigateur : il n'est jamais envoyé. Pour voir l'app sans tes données : [mode démo](https://honeyrik.github.io/HDV/?demo).
+
+**Hors ligne :**
+
 1. Sur l'iPhone : app **Santé** → photo de profil → **Exporter toutes les données**, puis copie `export.zip` sur ton ordinateur.
 2. Télécharge ce dépôt (**Code → Download ZIP**) et décompresse-le.
 3. Ouvre `index.html` dans Chrome ou Edge.
@@ -41,7 +49,7 @@ Les idées et les retours sont les bienvenus via les *issues*. **N'y joins jamai
 
 ## English
 
-Local dashboard for your Apple Health `export.zip`. Drag the file onto the page and it is parsed, cleaned and charted entirely in your browser: nothing is uploaded, and the page blocks outbound network requests. It covers body, heart, activity and sleep data, with trend debriefs and goals. No install and no build: download the repo, open `index.html` in Chrome or Edge, drop your export. The UI is available in French and English. Not medical advice; not affiliated with Apple.
+Local dashboard for your Apple Health `export.zip`. Drag the file onto the page and it is parsed, cleaned and charted entirely in your browser: nothing is uploaded, and the page blocks outbound network requests. It covers body, heart, activity and sleep data, with trend debriefs and goals. No install and no build: open [honeyrik.github.io/HDV](https://honeyrik.github.io/HDV/) (or download the repo and open `index.html` in Chrome or Edge) and drop your export. Want a look first? [Try the demo with sample data](https://honeyrik.github.io/HDV/?demo). The UI is available in French and English. Not medical advice; not affiliated with Apple.
 
 ---
 
@@ -104,6 +112,7 @@ Ces règles reprennent exactement celles de l'ancien script Python `build_data.p
 | `health-import.js` | Lit `export.zip` avec le `DecompressionStream` natif du navigateur. Parcourt `export.xml` en flux, lit les ECG (`electrocardiograms/`) et applique le nettoyage ci-dessus. Fonctionne aussi sous Node : `HealthImport.parseZip(blob)` |
 | `import-ui.js` | Bouton d'import, glisser-déposer, barre de progression, contrôle de fraîcheur, stockage IndexedDB, bouton Vider. Charge ensuite `coach.js` puis `app.js` |
 | `app.js` | Graphiques et tableaux |
+| `demo-data.js` | Données fictives du mode démo (`index.html?demo`), générées dans le navigateur à chaque visite, jamais enregistrées |
 | `coach.js` | Débriefs sous chaque section : tendance de la période choisie, comparée à la période précédente et à des repères généraux |
 | `vendor/echarts.min.js` | Librairie de graphiques (Apache ECharts 5.5.1), locale |
 
@@ -112,7 +121,8 @@ Ces règles reprennent exactement celles de l'ancien script Python `build_data.p
 **Chargement de la page :**
 1. `index.html` charge dans l'ordre `vendor/echarts.min.js`, `i18n.js` (traduit la page), `health-import.js`, `layout.js`, `data/goals.js` (facultatif), `goals.js` et `import-ui.js`.
 2. `import-ui.js` lit IndexedDB. Si des données y sont gardées, il les place dans `window.HEALTH`, puis charge `coach.js` et `app.js`. Sinon, il affiche l'écran vide (`#emptyState`) et ne charge pas `app.js`, qui ne fonctionne pas sans `window.HEALTH`.
-3. Après un import, la page enregistre les données puis se recharge (`location.reload()`). Le récapitulatif passe par `localStorage["health.importNotice"]` et s'affiche dans la bannière jusqu'au clic sur « OK ».
+3. Avec `?demo` dans l'adresse, `import-ui.js` charge `demo-data.js`, place des données fictives dans `window.HEALTH` sans rien lire ni écrire dans IndexedDB, puis charge `coach.js` et `app.js`. Un import depuis la démo enregistre les vraies données et quitte la démo.
+4. Après un import, la page enregistre les données puis se recharge (`location.reload()`). Le récapitulatif passe par `localStorage["health.importNotice"]` et s'affiche dans la bannière jusqu'au clic sur « OK ».
 
 **Stockage dans le navigateur :**
 

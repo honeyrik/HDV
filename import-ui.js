@@ -47,8 +47,12 @@
   };
   $("#importClose").onclick = () => { box.hidden = true; $("#importClose").hidden = true; };
 
+  // ---------- Mode démo (index.html?demo) : données fictives, rien n'est enregistré ----------
+  const DEMO = new URLSearchParams(location.search).has("demo");
+  const leaveDemo = () => location.replace(location.pathname);
+
   // ---------- Import ----------
-  let current = null; // données affichées
+  let current = null; // données affichées (null en mode démo : les données fictives ne comptent pas)
   let busy = false;
   async function importZip(file) {
     if (busy) return;
@@ -85,7 +89,7 @@
         dupes: data.stats.dupes,
       }));
       showProgress(tr("Import terminé", "Import complete"), tr("Affichage des nouvelles données…", "Showing the new data…"), 100);
-      location.reload();
+      if (DEMO) leaveDemo(); else location.reload();
     } catch (e) {
       console.error(e);
       showError(e);
@@ -147,8 +151,27 @@
     el.hidden = false;
   }
 
+  function showDemoNotice() {
+    const el = $("#importNotice"), p = document.createElement("p"), close = document.createElement("button");
+    p.textContent = tr("Mode démo : ces données sont fictives et générées dans ton navigateur. Importe ton export.zip pour voir les tiennes.",
+      "Demo mode: this data is made up and generated in your browser. Import your export.zip to see your own.");
+    close.className = "ghost"; close.textContent = tr("Quitter la démo", "Leave demo");
+    close.onclick = leaveDemo;
+    el.replaceChildren(p, close);
+    el.classList.add("demo");
+    el.hidden = false;
+  }
+
   // ---------- Démarrage ----------
   (async () => {
+    if (DEMO) {
+      await loadScript("demo-data.js");
+      window.HEALTH = window.DemoData.make();
+      showDemoNotice();
+      await loadScript("coach.js");
+      await loadScript("app.js");
+      return;
+    }
     const stored = await loadStored();
     current = stored || null;
     // Sans export importé, seule la page d'accueil est affichée

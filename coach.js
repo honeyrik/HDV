@@ -192,7 +192,7 @@ window.Coach = (() => {
     // Régularité du coucher (minutes depuis midi pour gérer le passage de minuit)
     if (nights.length >= 5) {
       const bed = nights.map((n) => { const [h, m] = n.start.slice(11).split(":").map(Number); return (h * 60 + m - 720 + 1440) % 1440; });
-      const sd = std(bed), mb = (mean(bed) + 720) % 1440;
+      const sd = std(bed), mb = Math.round(mean(bed) + 720) % 1440; // arrondi avant découpage : jamais « 22h60 »
       const hh = tr(`${String(Math.floor(mb / 60)).padStart(2, "0")}h${String(Math.round(mb % 60)).padStart(2, "0")}`, `${String(Math.floor(mb / 60)).padStart(2, "0")}:${String(Math.round(mb % 60)).padStart(2, "0")}`);
       if (sd <= 30) out.push(item("good", tr(`Horaires réguliers : coucher vers ${hh} (± ${f(sd)} min).`, `Regular schedule: bedtime around ${hh} (± ${f(sd)} min).`)));
       else if (sd <= 60) out.push(item("info", tr(`Coucher vers ${hh} en moyenne, assez variable (± ${f(sd)} min).`, `Bedtime around ${hh} on average, fairly variable (± ${f(sd)} min).`)));

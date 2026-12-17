@@ -293,3 +293,7 @@ body.sorting-blocks .block > .section-title { margin: 0; }
 .legal a { color: var(--blue); }
 .legal ul { margin: 6px 0; padding-left: 22px; }
 .legal li { margin: 5px 0; }
+/* Mode démo */
+.import-notice.demo { border-left-color: var(--blue); }
+.empty-state .btn { display: inline-block; margin-top: 8px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 13px; text-decoration: none; }
+.empty-state .btn:hover { background: var(--surface-2); }

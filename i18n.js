@@ -34,6 +34,7 @@ window.I18n = (() => {
     "Glisse ici le fichier": "Drop the",
     "de l'app Santé de l'iPhone, ou clique sur « Importer un export.zip ».": "file from the iPhone Health app here, or click “Import an export.zip”.",
     "Le fichier est lu sur ce PC, rien n'est envoyé sur Internet.": "The file is read on this computer. Nothing is sent over the internet.",
+    "Essayer avec des données fictives": "Try it with sample data",
     "Dépose": "Drop",
     "pour mettre à jour le dashboard": "to update the dashboard",
     // Sections et cartes

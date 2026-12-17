@@ -12,7 +12,7 @@
   const iso = (d) => d.toISOString().slice(0, 10);
   const addDays = (s, n) => { const d = toD(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
   const frDate = (s) => { const d = toD(s); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
-  const hm = (min) => min == null ? "—" : `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, "0")}`;
+  const hm = (min) => { if (min == null) return "—"; const t = Math.round(min); return `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, "0")}`; }; // arrondi avant découpage : jamais « 7 h 60 »
 
   // ---------- Index des données ----------
   const byDate = new Map((H?.daily || []).map((r) => [r.date, { ...r }]));

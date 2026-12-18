@@ -101,6 +101,12 @@
   // Bouton + glisser-déposer n'importe où dans la page
   const input = $("#importInput");
   $("#importBtn").onclick = () => input.click();
+  const helpBox = $("#helpModal");
+  const toggleHelp = (open) => { helpBox.hidden = !open; };
+  $("#helpBtn").onclick = () => toggleHelp(true);
+  $("#helpClose").onclick = () => toggleHelp(false);
+  helpBox.onclick = (e) => { if (e.target === helpBox) toggleHelp(false); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleHelp(false); });
   input.onchange = () => { if (input.files[0]) importZip(input.files[0]); input.value = ""; };
   let dragDepth = 0;
   const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");

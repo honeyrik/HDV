@@ -6,7 +6,7 @@
   <!-- Confidentialité : le navigateur bloque toute requête de données, tout formulaire et toute image vers l'extérieur -->
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; img-src 'self' data: blob:; frame-src 'none'; object-src 'none'">
   <title>Health Data Visualizer</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -41,6 +41,7 @@
     </nav>
     <div class="pair actions">
       <button class="btn primary" id="importBtn" title="Importer export.zip (ou glisser le fichier dans la page)">Importer un export.zip</button>
+      <button class="btn help" id="helpBtn" title="Voir comment récupérer export.zip depuis l'iPhone">📱 Comment l'obtenir ?</button>
       <input type="file" id="importInput" accept=".zip,application/zip" hidden>
       <button class="btn" id="clearBtn" title="Effacer les données importées dans ce navigateur" hidden>Vider</button>
     </div>
@@ -222,6 +223,20 @@
     </div>
   </div>
 
+  <div id="helpModal" class="modal" hidden>
+    <div class="modal-box help-box" role="dialog" aria-labelledby="helpTitle">
+      <header><h3 id="helpTitle">Récupérer export.zip depuis l'iPhone</h3><button class="ghost" id="helpClose">Fermer</button></header>
+      <ol class="help-steps">
+        <li>Ouvre l'app Santé sur ton iPhone.</li>
+        <li>Touche ta photo de profil, en haut à droite.</li>
+        <li>Descends tout en bas et touche « Exporter toutes les données », puis « Exporter ».</li>
+        <li>Attends la fin de la préparation (plusieurs minutes selon la quantité de données).</li>
+        <li>Dans le menu de partage, choisis « Enregistrer dans Fichiers » ou AirDrop vers ton ordinateur.</li>
+        <li>Sur l'ordinateur, glisse export.zip dans cette page ou clique sur « Importer un export.zip ».</li>
+      </ol>
+      <p class="hint">Astuce : supprime d'abord l'ancien export.zip dans l'app Fichiers et dans iCloud Drive, sinon l'iPhone peut renvoyer l'ancien export.</p>
+    </div>
+  </div>
   <div id="importModal" class="modal" hidden>
     <div class="modal-box import-box" role="status" aria-live="polite">
       <header><h3 id="importTitle"></h3><button class="ghost" id="importClose" hidden>Fermer</button></header>

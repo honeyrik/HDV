@@ -6,7 +6,7 @@
   <!-- Confidentialité : le navigateur bloque toute requête de données, tout formulaire et toute image vers l'extérieur -->
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; img-src 'self' data: blob:; frame-src 'none'; object-src 'none'">
   <title>Health Data Visualizer</title>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <header class="topbar">
@@ -264,13 +264,13 @@
 
   <script src="vendor/echarts.min.js"></script>
   <!-- En premier : traduit la page avant que les autres scripts ne la lisent -->
-  <script src="i18n.js?v=7"></script>
-  <script src="health-import.js?v=7"></script>
-  <script src="layout.js?v=7"></script>
+  <script src="i18n.js?v=9"></script>
+  <script src="health-import.js?v=9"></script>
+  <script src="layout.js?v=9"></script>
   <!-- Jalons de départ facultatifs (fichier perso, hors Git), puis gestion des jalons -->
   <script src="data/goals.js"></script>
   <script src="goals.js"></script>
   <!-- Charge coach.js puis app.js une fois les données prêtes -->
-  <script src="import-ui.js?v=7"></script>
+  <script src="import-ui.js?v=9"></script>
 </body>
 </html> 

@@ -605,25 +605,47 @@
 
   // ---------- Anneaux d'activité (Bouger / Exercice / Debout, objectifs du jour lus dans l'export) ----------
   const RINGS = new Map((H?.rings || []).map((r) => [r.date, r]));
+  // Couleurs Fitness : dégradé le long de l'anneau (début -> bout), `color` = teinte des chiffres
   const RING_DEFS = [
-    { k: "move", g: "moveGoal", color: "#fa114f", label: tr("Bouger", "Move"), unit: "kcal" },
-    { k: "ex", g: "exGoal", color: "#a3f21f", label: tr("Exercice", "Exercise"), unit: "min" },
-    { k: "stand", g: "standGoal", color: "#1ad6e6", label: tr("Debout", "Stand"), unit: "h" },
+    { k: "move", g: "moveGoal", c0: "#fa114f", c1: "#ff7aa8", color: "#ff2d62", label: tr("Bouger", "Move"), unit: "kcal", icon: "M-1,0 H1 M.2,-.8 L1,0 L.2,.8" },
+    { k: "ex", g: "exGoal", c0: "#7fe000", c1: "#d4ff3a", color: "#a8ee1b", label: tr("Exercice", "Exercise"), unit: "min", icon: "M-.95,-.8 L-.1,0 L-.95,.8 M.05,-.8 L.9,0 L.05,.8" },
+    { k: "stand", g: "standGoal", c0: "#00cfe6", c1: "#5cf8ff", color: "#1fe3f0", label: tr("Debout", "Stand"), unit: "h", icon: "M0,1 V-1 M-.8,-.2 L0,-1 L.8,-.2" },
   ];
   const ringPct = (r, d) => (r[d.g] > 0 ? r[d.k] / r[d.g] : 0);
   const ringsClosed = (r) => RING_DEFS.every((d) => r[d.g] > 0 && r[d.k] >= r[d.g]);
 
-  /** Trois anneaux concentriques (SVG). Au-delà de 100 %, un second tour plus foncé se superpose, comme dans Fitness. */
-  function ringsSvg(r, size, stroke, gap) {
-    const c = size / 2;
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mixHex = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
+  let ringUid = 0;
+
+  /** Trois anneaux concentriques (SVG) façon Fitness : piste teintée, dégradé angulaire, bouts arrondis,
+   *  second tour avec ombre au-delà de 100 %. `big` ajoute les pictos de départ et plus de finesse. */
+  function ringsSvg(r, size, stroke, gap, big) {
+    const c = size / 2, id = "rg" + ++ringUid, dark = state.theme === "dark", N = big ? 72 : 16, f2 = (v) => v.toFixed(2);
+    const pt = (rad, t) => [c + rad * Math.sin(2 * Math.PI * t), c - rad * Math.cos(2 * Math.PI * t)];
     let out = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-hidden="true">`;
+    if (big) out += `<defs><filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="${f2(stroke * 0.1)}" flood-color="#000" flood-opacity=".4"/></filter></defs>`;
+    const arc = (d, rad, to, shadow) => { // arc de 0 à `to` (fraction de tour), couleur selon l'angle
+      const n = Math.max(2, Math.ceil(to * N));
+      let o = "";
+      for (let i = 0; i < n; i++) {
+        const t0 = (to * i) / n, t1 = (to * (i + 1)) / n + (i < n - 1 ? 0.003 : 0), [x0, y0] = pt(rad, t0), [x1, y1] = pt(rad, t1);
+        o += `<path d="M${f2(x0)} ${f2(y0)}A${f2(rad)} ${f2(rad)} 0 0 1 ${f2(x1)} ${f2(y1)}" fill="none" stroke="${mixHex(d.c0, d.c1, (t0 + t1) / 2)}" stroke-width="${f2(stroke + 0.8)}"/>`;
+      }
+      const [sx, sy] = pt(rad, 0), [ex, ey] = pt(rad, to);
+      o += `<circle cx="${f2(sx)}" cy="${f2(sy)}" r="${f2(stroke / 2 + 0.4)}" fill="${d.c0}"/>`;
+      if (to < 0.999) o += `<circle cx="${f2(ex)}" cy="${f2(ey)}" r="${f2(stroke / 2 + 0.4)}" fill="${mixHex(d.c0, d.c1, to)}"${shadow && big ? ` filter="url(#${id})"` : ""}/>`;
+      return o;
+    };
     RING_DEFS.forEach((d, i) => {
-      const rad = c - stroke / 2 - i * (stroke + gap), C = 2 * Math.PI * rad, p = ringPct(r, d);
-      const arc = (frac, color) => frac > 0
-        ? `<circle cx="${c}" cy="${c}" r="${rad}" fill="none" style="stroke:${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${Math.max(0.01, C * frac)} ${C}" transform="rotate(-90 ${c} ${c})"/>` : "";
-      out += `<circle cx="${c}" cy="${c}" r="${rad}" fill="none" style="stroke:${d.color}" stroke-opacity=".2" stroke-width="${stroke}"/>`;
-      out += arc(Math.min(p, 1), d.color);
-      if (p > 1) out += arc(Math.min(p - 1, 1), `color-mix(in srgb, ${d.color} 68%, #000)`);
+      const rad = c - stroke / 2 - i * (stroke + gap), p = ringPct(r, d);
+      out += `<circle cx="${c}" cy="${c}" r="${f2(rad)}" fill="none" stroke="${mixHex(d.c0, dark ? "#000000" : "#ffffff", dark ? 0.76 : 0.72)}" stroke-width="${stroke}"/>`;
+      if (p > 0) out += arc(d, rad, Math.min(p, 0.9995), false);
+      if (p > 1) out += arc(d, rad, Math.min(p - 1, 0.9995), true);
+      if (big) { // picto au départ de l'anneau, en haut
+        const s = stroke * 0.24, [x, y] = pt(rad, 0);
+        out += `<path d="${d.icon}" transform="translate(${f2(x)} ${f2(y)}) scale(${f2(s)})" fill="none" stroke="${p > 0 ? "rgba(0,0,0,.72)" : d.color}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
     });
     return out + "</svg>";
   }
@@ -643,10 +665,10 @@
     if (!RINGS.has(state.ringDay)) state.ringDay = days[0];
     sel.value = state.ringDay;
     const r = RINGS.get(state.ringDay), N = nf(0);
-    box.innerHTML = ringsSvg(r, 200, 20, 3) + `<ul class="ring-legend">` + RING_DEFS.map((d) => {
+    box.innerHTML = ringsSvg(r, 220, 26, 3, true) + `<ul class="ring-legend">` + RING_DEFS.map((d) => {
       const p = ringPct(r, d);
-      return `<li><i style="background:${d.color}"></i><span class="ring-name">${d.label}</span>` +
-        `<b>${N.format(r[d.k])}${r[d.g] > 0 ? `<small>/${N.format(r[d.g])} ${d.unit}</small>` : `<small> ${d.unit}</small>`}</b>` +
+      return `<li><span class="ring-name">${d.label}</span>` +
+        `<b style="color:${d.color}">${N.format(r[d.k])}${r[d.g] > 0 ? `<small>/${N.format(r[d.g])}</small>` : ""}<small class="u"> ${d.unit.toUpperCase()}</small></b>` +
         `<span class="ring-pct${p >= 1 ? " done" : ""}">${r[d.g] > 0 ? `${N.format(Math.round(p * 100))} %` : "—"}</span></li>`;
     }).join("") + `</ul>`;
   }
@@ -664,7 +686,7 @@
     for (let d = first; d <= end; d = addDays(d, 1)) {
       const r = RINGS.get(d), n = toD(d).getUTCDate();
       cells += r
-        ? `<button type="button" class="rh-day${d === state.ringDay ? " sel" : ""}" data-d="${d}" title="${frDate(d)}" aria-label="${frDate(d)}">${ringsSvg(r, 44, 5, 1)}<span>${n}</span></button>`
+        ? `<button type="button" class="rh-day${d === state.ringDay ? " sel" : ""}" data-d="${d}" title="${frDate(d)}" aria-label="${frDate(d)}">${ringsSvg(r, 46, 6, 1)}<span>${n}</span></button>`
         : `<span class="rh-day off" title="${frDate(d)}"><span>${n}</span></span>`;
     }
     box.innerHTML = `<div class="rh-grid">${heads}${cells}</div>`;

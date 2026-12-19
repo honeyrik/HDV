@@ -309,13 +309,16 @@ body.sorting-blocks .block > .section-title { margin: 0; }
 /* ---------- Anneaux d'activité ---------- */
 .rings-day { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 14px 0 6px; }
 .rings-day svg { display: block; }
-.ring-legend { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; }
-.ring-legend li { display: grid; grid-template-columns: 10px 1fr auto 48px; align-items: baseline; gap: 8px; font-size: 13px; }
-.ring-legend i, .rings-sum i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; align-self: center; }
-.ring-legend small { color: var(--muted); font-weight: 400; font-size: 12px; }
-.ring-name { color: var(--ink-2); }
-.ring-pct { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ring-legend { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.ring-legend li { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface-2); border-radius: 12px; padding: 10px 4px 8px; }
+.ring-legend b { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ring-legend small { font-weight: 600; font-size: 12px; opacity: .65; letter-spacing: 0; }
+.ring-legend small.u { font-size: 10px; letter-spacing: .04em; }
+.rings-sum i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; align-self: center; }
+.ring-name { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.ring-pct { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .ring-pct.done { color: var(--good); font-weight: 600; }
+.rings-day svg { filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .25)); }
 .rh-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; justify-items: center; padding: 10px 0 4px; max-width: 520px; margin: 0 auto; }
 .rh-head { font-size: 11px; color: var(--muted); text-transform: uppercase; }
 .rh-day { display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 1px solid transparent; border-radius: 10px; padding: 2px; color: var(--muted); font: inherit; font-size: 10px; cursor: pointer; }

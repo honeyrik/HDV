@@ -631,7 +631,13 @@
   function renderRingDay() {
     const sel = $("#selRingDay"), box = $("#ringDay");
     const days = [...RINGS.keys()].sort().reverse();
-    if (!days.length) { sel.hidden = true; box.innerHTML = `<p class="empty">${tr("Aucun anneau dans ces données. Réimporte ton export.zip pour les lire (objectifs et heures debout).", "No rings in this data. Re-import your export.zip to read them (goals and stand hours).")}</p>`; return; }
+    if (!days.length) {
+      sel.hidden = true;
+      box.innerHTML = `<p class="empty">${H.rings
+        ? tr("Cet export ne contient aucun résumé d'activité (anneaux). Il vient de l'app Santé d'un iPhone associé à une Apple Watch ?", "This export has no activity summaries (rings). Is it from the Health app of an iPhone paired with an Apple Watch?")
+        : tr("Ces données ont été importées avant l'ajout des anneaux. Clique sur « Vider », puis réimporte ton export.zip.", "This data was imported before rings were added. Click “Clear”, then re-import your export.zip.")}</p>`;
+      return;
+    }
     sel.hidden = false;
     if (!sel.options.length) for (const d of days) sel.add(new Option(frDate(d), d));
     if (!RINGS.has(state.ringDay)) state.ringDay = days[0];

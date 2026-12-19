@@ -618,9 +618,24 @@
   const mixHex = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
   let ringUid = 0;
 
+  /** Version nette pour les mini-anneaux du calendrier : arcs pleins (pas de segments), bouts arrondis, teinte unie */
+  function miniRingsSvg(r, size, stroke, gap) {
+    const c = size / 2, dark = state.theme === "dark", f2 = (v) => v.toFixed(2);
+    let out = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-hidden="true" shape-rendering="geometricPrecision">`;
+    RING_DEFS.forEach((d, i) => {
+      const rad = c - stroke / 2 - i * (stroke + gap), C = 2 * Math.PI * rad, p = ringPct(r, d);
+      const arc = (frac, color) => `<circle cx="${c}" cy="${c}" r="${f2(rad)}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${f2(Math.max(0.01, C * frac))} ${f2(C)}" transform="rotate(-90 ${c} ${c})"/>`;
+      out += `<circle cx="${c}" cy="${c}" r="${f2(rad)}" fill="none" stroke="${mixHex(d.c0, dark ? "#000000" : "#ffffff", dark ? 0.78 : 0.74)}" stroke-width="${stroke}"/>`;
+      if (p > 0) out += arc(Math.min(p, 1), d.color);
+      if (p > 1) out += arc(Math.min(p - 1, 0.999), d.c1);
+    });
+    return out + "</svg>";
+  }
+
   /** Trois anneaux concentriques (SVG) façon Fitness : piste teintée, dégradé angulaire, bouts arrondis,
    *  second tour avec ombre au-delà de 100 %. `big` ajoute les pictos de départ et plus de finesse. */
   function ringsSvg(r, size, stroke, gap, big) {
+    if (!big) return miniRingsSvg(r, size, stroke, gap);
     const c = size / 2, id = "rg" + ++ringUid, dark = state.theme === "dark", N = big ? 72 : 16, f2 = (v) => v.toFixed(2);
     const pt = (rad, t) => [c + rad * Math.sin(2 * Math.PI * t), c - rad * Math.cos(2 * Math.PI * t)];
     let out = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-hidden="true">`;
@@ -686,7 +701,7 @@
     for (let d = first; d <= end; d = addDays(d, 1)) {
       const r = RINGS.get(d), n = toD(d).getUTCDate();
       cells += r
-        ? `<button type="button" class="rh-day${d === state.ringDay ? " sel" : ""}" data-d="${d}" title="${frDate(d)}" aria-label="${frDate(d)}">${ringsSvg(r, 46, 6, 1)}<span>${n}</span></button>`
+        ? `<button type="button" class="rh-day${d === state.ringDay ? " sel" : ""}" data-d="${d}" title="${frDate(d)}" aria-label="${frDate(d)}">${ringsSvg(r, 64, 8, 2)}<span>${n}</span></button>`
         : `<span class="rh-day off" title="${frDate(d)}"><span>${n}</span></span>`;
     }
     box.innerHTML = `<div class="rh-grid">${heads}${cells}</div>`;

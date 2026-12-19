@@ -693,15 +693,15 @@
     if (!RINGS.size) { box.replaceChildren(); sum.replaceChildren(); return; }
     const { start, end } = range();
     const inRange = [...RINGS.values()].filter((r) => r.date >= start && r.date <= end);
-    // Calendrier des 42 derniers jours de la période, semaines du lundi au dimanche
-    const first = addDays(end, -41) > start ? addDays(end, -41) : start;
+    // Calendrier des 35 derniers jours de la période, semaines du lundi au dimanche
+    const first = addDays(end, -34) > start ? addDays(end, -34) : start;
     const lead = (toD(first).getUTCDay() + 6) % 7;
     const heads = [1, 2, 3, 4, 5, 6, 0].map((i) => `<span class="rh-head">${WEEKDAYS[i].slice(0, 3)}</span>`).join("");
     let cells = "<span></span>".repeat(lead);
     for (let d = first; d <= end; d = addDays(d, 1)) {
       const r = RINGS.get(d), n = toD(d).getUTCDate();
       cells += r
-        ? `<button type="button" class="rh-day${d === state.ringDay ? " sel" : ""}" data-d="${d}" title="${frDate(d)}" aria-label="${frDate(d)}">${ringsSvg(r, 64, 8, 2)}<span>${n}</span></button>`
+        ? `<button type="button" class="rh-day${d === state.ringDay ? " sel" : ""}" data-d="${d}" title="${frDate(d)}" aria-label="${frDate(d)}">${ringsSvg(r, 88, 11, 2)}<span>${n}</span></button>`
         : `<span class="rh-day off" title="${frDate(d)}"><span>${n}</span></span>`;
     }
     box.innerHTML = `<div class="rh-grid">${heads}${cells}</div>`;

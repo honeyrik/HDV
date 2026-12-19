@@ -30,7 +30,7 @@
 
   const loadScript = (src) => new Promise((resolve, reject) => {
     const el = document.createElement("script");
-    el.src = src + "?v=11"; el.onload = resolve; el.onerror = () => reject(new Error(tr(`Impossible de charger ${src}`, `Could not load ${src}`)));
+    el.src = src + "?v=12"; el.onload = resolve; el.onerror = () => reject(new Error(tr(`Impossible de charger ${src}`, `Could not load ${src}`)));
     document.body.appendChild(el);
   });
 

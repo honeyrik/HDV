@@ -607,9 +607,9 @@
   const RINGS = new Map((H?.rings || []).map((r) => [r.date, r]));
   // Couleurs Fitness : dégradé le long de l'anneau (début -> bout), `color` = teinte des chiffres
   const RING_DEFS = [
-    { k: "move", g: "moveGoal", c0: "#fa114f", c1: "#ff7aa8", color: "#ff2d62", label: tr("Bouger", "Move"), unit: "kcal", icon: "M-1,0 H1 M.2,-.8 L1,0 L.2,.8" },
-    { k: "ex", g: "exGoal", c0: "#7fe000", c1: "#d4ff3a", color: "#a8ee1b", label: tr("Exercice", "Exercise"), unit: "min", icon: "M-.95,-.8 L-.1,0 L-.95,.8 M.05,-.8 L.9,0 L.05,.8" },
-    { k: "stand", g: "standGoal", c0: "#00cfe6", c1: "#5cf8ff", color: "#1fe3f0", label: tr("Debout", "Stand"), unit: "h", icon: "M0,1 V-1 M-.8,-.2 L0,-1 L.8,-.2" },
+    { k: "move", g: "moveGoal", c0: "#ee1458", c1: "#ff3689", color: "#ff3385", label: tr("Bouger", "Move"), unit: "kcal", icon: "M-1,0 H1 M.2,-.8 L1,0 L.2,.8" },
+    { k: "ex", g: "exGoal", c0: "#46e000", c1: "#b8ff00", color: "#a8f000", label: tr("Exercice", "Exercise"), unit: "min", icon: "M-.95,-.8 L-.1,0 L-.95,.8 M.05,-.8 L.9,0 L.05,.8" },
+    { k: "stand", g: "standGoal", c0: "#00c4dc", c1: "#00ffd2", color: "#00e6d4", label: tr("Debout", "Stand"), unit: "h", icon: "M0,1 V-1 M-.8,-.2 L0,-1 L.8,-.2" },
   ];
   const ringPct = (r, d) => (r[d.g] > 0 ? r[d.k] / r[d.g] : 0);
   const ringsClosed = (r) => RING_DEFS.every((d) => r[d.g] > 0 && r[d.k] >= r[d.g]);
@@ -626,7 +626,7 @@
       const rad = c - stroke / 2 - i * (stroke + gap), C = 2 * Math.PI * rad, p = ringPct(r, d);
       const arc = (frac, color) => `<circle cx="${c}" cy="${c}" r="${f2(rad)}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${f2(Math.max(0.01, C * frac))} ${f2(C)}" transform="rotate(-90 ${c} ${c})"/>`;
       out += `<circle cx="${c}" cy="${c}" r="${f2(rad)}" fill="none" stroke="${mixHex(d.c0, dark ? "#000000" : "#ffffff", dark ? 0.78 : 0.74)}" stroke-width="${stroke}"/>`;
-      if (p > 0) out += arc(Math.min(p, 1), d.color);
+      if (p > 0) out += arc(Math.min(p, 1), mixHex(d.c0, d.c1, 0.65));
       if (p > 1) out += arc(Math.min(p - 1, 0.999), d.c1);
     });
     return out + "</svg>";
@@ -639,7 +639,6 @@
     const c = size / 2, id = "rg" + ++ringUid, dark = state.theme === "dark", N = big ? 72 : 16, f2 = (v) => v.toFixed(2);
     const pt = (rad, t) => [c + rad * Math.sin(2 * Math.PI * t), c - rad * Math.cos(2 * Math.PI * t)];
     let out = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-hidden="true">`;
-    if (big) out += `<defs><filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="${f2(stroke * 0.1)}" flood-color="#000" flood-opacity=".4"/></filter></defs>`;
     const arc = (d, rad, to, shadow) => { // arc de 0 à `to` (fraction de tour), couleur selon l'angle
       const n = Math.max(2, Math.ceil(to * N));
       let o = "";
@@ -649,7 +648,13 @@
       }
       const [sx, sy] = pt(rad, 0), [ex, ey] = pt(rad, to);
       o += `<circle cx="${f2(sx)}" cy="${f2(sy)}" r="${f2(stroke / 2 + 0.4)}" fill="${d.c0}"/>`;
-      if (to < 0.999) o += `<circle cx="${f2(ex)}" cy="${f2(ey)}" r="${f2(stroke / 2 + 0.4)}" fill="${mixHex(d.c0, d.c1, to)}"${shadow && big ? ` filter="url(#${id})"` : ""}/>`;
+      let fid = "";
+      if (shadow && big) { // ombre portée vers l'avant de la tête, sur le tour du dessous (comme Fitness)
+        const th = 2 * Math.PI * to, k = stroke * 0.2;
+        fid = `${id}s${++ringUid}`;
+        o += `<filter id="${fid}" x="-80%" y="-80%" width="260%" height="260%"><feDropShadow dx="${f2(Math.cos(th) * k)}" dy="${f2(Math.sin(th) * k)}" stdDeviation="${f2(stroke * 0.13)}" flood-color="#000" flood-opacity=".55"/></filter>`;
+      }
+      if (to < 0.999) o += `<circle cx="${f2(ex)}" cy="${f2(ey)}" r="${f2(stroke / 2 + 0.4)}" fill="${mixHex(d.c0, d.c1, to)}"${fid ? ` filter="url(#${fid})"` : ""}/>`;
       return o;
     };
     RING_DEFS.forEach((d, i) => {
@@ -659,7 +664,7 @@
       if (p > 1) out += arc(d, rad, Math.min(p - 1, 0.9995), true);
       if (big) { // picto au départ de l'anneau, en haut
         const s = stroke * 0.24, [x, y] = pt(rad, 0);
-        out += `<path d="${d.icon}" transform="translate(${f2(x)} ${f2(y)}) scale(${f2(s)})" fill="none" stroke="${p > 0 ? "rgba(0,0,0,.72)" : d.color}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"/>`;
+        out += `<path d="${d.icon}" transform="translate(${f2(x)} ${f2(y)}) scale(${f2(s)})" fill="none" stroke="${p > 0 ? "rgba(0,0,0,.85)" : d.color}" stroke-width=".4" stroke-linecap="round" stroke-linejoin="round"/>`;
       }
     });
     return out + "</svg>";

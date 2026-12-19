@@ -146,6 +146,7 @@ Le stockage dépend de l'origine de la page :
 | `daily` | `[{date, steps, distance, activeEnergy, basalEnergy, flights, exerciseMin, daylightMin, restingHR, hrv, spo2, respRate, walkSpeed, walkHR, bodyTemp, vo2max, weight, bodyFat, leanMass, bpSys, bpDia, hrMin, hrMax, hrAvg, sleep}]`, avec seulement les champs présents ce jour-là |
 | `nights` | `[{night, start, end, asleep, awake, rem, core, deep, segs: [[débutMin, finMin, phase]]}]` |
 | `hrIntraday` | `{ "AAAA-MM-JJ": [[minuteDuJour, bpm]] }`, par tranche de 5 min |
+| `rings` | `[{date, move, moveGoal, ex, exGoal, stand, standGoal}]` : anneaux Activité du jour (kcal, minutes, heures) avec leurs objectifs, lus dans les `<ActivitySummary>` de export.xml |
 | `ecgs` | `[{date, classification, hz, samples}]` |
 | `bp` | `[["AAAA-MM-JJ HH:MM", systolique, diastolique]]` |
 | `exportDate`, `stats: {records, dupes}`, `source` | Ajoutés par l'import, non utilisés par `app.js` |

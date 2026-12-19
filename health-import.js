@@ -205,9 +205,32 @@
     const sleep = new Map();   // nuit -> source -> [[début, fin, phase]]
     const bp = new Map();      // "AAAA-MM-JJ HH:MM" -> {sys, dia}
     const seen = new Set();
+    const ringMap = new Map(); // jour -> anneaux Activité (résumés quotidiens d'Apple, objectifs compris)
     let dupes = 0, records = 0, exportDate = null;
     const sub = (m, k) => { let v = m.get(k); if (!v) m.set(k, v = new Map()); return v; };
     const ATTR = /\s(\w+)="([^"]*)"/g;
+    const TAG = /<(Record|ActivitySummary) /g;
+
+    // <ActivitySummary dateComponents="2026-01-31" activeEnergyBurned=".." activeEnergyBurnedGoal=".." appleExerciseTime=".."
+    //   appleExerciseTimeGoal=".." appleStandHours=".." appleStandHoursGoal=".."/> : un par jour, objectifs du jour inclus
+    const RING_ATTR = { activeEnergyBurned: "move", activeEnergyBurnedGoal: "moveGoal", appleExerciseTime: "ex",
+      appleExerciseTimeGoal: "exGoal", appleStandHours: "stand", appleStandHoursGoal: "standGoal" };
+    function onActivity(tag) {
+      let day = "";
+      const r = {};
+      ATTR.lastIndex = 0;
+      for (let m; (m = ATTR.exec(tag));) {
+        if (m[1] === "dateComponents") day = m[2].slice(0, 10);
+        else if (m[1] in RING_ATTR) { const n = toFloat(m[2]); if (!Number.isNaN(n)) r[RING_ATTR[m[1]]] = n; }
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+      // jours d'avant la montre : tout à zéro, sans objectif
+      if (!(r.moveGoal > 0) && !(r.move > 0) && !(r.ex > 0) && !(r.stand > 0)) return;
+      ringMap.set(day, {
+        date: day, move: pyRound(r.move ?? 0), moveGoal: pyRound(r.moveGoal ?? 0),
+        ex: pyRound(r.ex ?? 0), exGoal: pyRound(r.exGoal ?? 0), stand: pyRound(r.stand ?? 0), standGoal: pyRound(r.standGoal ?? 0),
+      });
+    }
 
     function onRecord(tag) {
       let t = "", src = "", sd = "", ed = "", unit = "", v;
@@ -290,11 +313,12 @@
         else if (!buf.includes("<Record ") && buf.length < 1e6) continue; // en-tête coupé entre deux morceaux : on attend la suite
       }
       for (;;) {
-        const i = buf.indexOf("<Record ", pos);
-        if (i < 0) { pos = Math.max(pos, buf.length - 8); break; }
-        const j = buf.indexOf(">", i);
+        TAG.lastIndex = pos;
+        const m = TAG.exec(buf);
+        if (!m) { pos = Math.max(pos, buf.length - 17); break; }
+        const i = m.index, j = buf.indexOf(">", i);
         if (j < 0) { pos = i; break; }
-        onRecord(buf.slice(i, j));
+        if (m[1] === "Record") onRecord(buf.slice(i, j)); else onActivity(buf.slice(i, j));
         pos = j + 1;
       }
       buf = buf.slice(pos);
@@ -391,6 +415,7 @@
     return {
       generated: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
       daily, nights, hrIntraday, ecgs, bp: bpReadings,
+      rings: [...ringMap.keys()].sort().map((d) => ringMap.get(d)),
       exportDate, profile, source: "import",
       stats: { records, dupes },
     };

@@ -36,7 +36,7 @@
   const state = {
     period: localStorage.getItem("health.period") || "3m",
     theme: localStorage.getItem("health.theme") || "dark",
-    day: null, night: null, ecg: 0,
+    day: null, night: null, ecg: 0, ringDay: null,
   };
   // Périodes : data-p = nombre + unité (d = jours, m = mois, y = ans), libellé lu sur le bouton
   const PERIOD_TXT = Object.fromEntries([...document.querySelectorAll("#periods button")].map((b) => [b.dataset.p, b.dataset.long]));
@@ -603,6 +603,85 @@
   }
 
 
+  // ---------- Anneaux d'activité (Bouger / Exercice / Debout, objectifs du jour lus dans l'export) ----------
+  const RINGS = new Map((H?.rings || []).map((r) => [r.date, r]));
+  const RING_DEFS = [
+    { k: "move", g: "moveGoal", color: "#fa114f", label: tr("Bouger", "Move"), unit: "kcal" },
+    { k: "ex", g: "exGoal", color: "#a3f21f", label: tr("Exercice", "Exercise"), unit: "min" },
+    { k: "stand", g: "standGoal", color: "#1ad6e6", label: tr("Debout", "Stand"), unit: "h" },
+  ];
+  const ringPct = (r, d) => (r[d.g] > 0 ? r[d.k] / r[d.g] : 0);
+  const ringsClosed = (r) => RING_DEFS.every((d) => r[d.g] > 0 && r[d.k] >= r[d.g]);
+
+  /** Trois anneaux concentriques (SVG). Au-delà de 100 %, un second tour plus foncé se superpose, comme dans Fitness. */
+  function ringsSvg(r, size, stroke, gap) {
+    const c = size / 2;
+    let out = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-hidden="true">`;
+    RING_DEFS.forEach((d, i) => {
+      const rad = c - stroke / 2 - i * (stroke + gap), C = 2 * Math.PI * rad, p = ringPct(r, d);
+      const arc = (frac, color) => frac > 0
+        ? `<circle cx="${c}" cy="${c}" r="${rad}" fill="none" style="stroke:${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${Math.max(0.01, C * frac)} ${C}" transform="rotate(-90 ${c} ${c})"/>` : "";
+      out += `<circle cx="${c}" cy="${c}" r="${rad}" fill="none" style="stroke:${d.color}" stroke-opacity=".2" stroke-width="${stroke}"/>`;
+      out += arc(Math.min(p, 1), d.color);
+      if (p > 1) out += arc(Math.min(p - 1, 1), `color-mix(in srgb, ${d.color} 68%, #000)`);
+    });
+    return out + "</svg>";
+  }
+
+  function renderRingDay() {
+    const sel = $("#selRingDay"), box = $("#ringDay");
+    const days = [...RINGS.keys()].sort().reverse();
+    if (!days.length) { sel.hidden = true; box.innerHTML = `<p class="empty">${tr("Aucun anneau dans ces données. Réimporte ton export.zip pour les lire (objectifs et heures debout).", "No rings in this data. Re-import your export.zip to read them (goals and stand hours).")}</p>`; return; }
+    sel.hidden = false;
+    if (!sel.options.length) for (const d of days) sel.add(new Option(frDate(d), d));
+    if (!RINGS.has(state.ringDay)) state.ringDay = days[0];
+    sel.value = state.ringDay;
+    const r = RINGS.get(state.ringDay), N = nf(0);
+    box.innerHTML = ringsSvg(r, 200, 20, 3) + `<ul class="ring-legend">` + RING_DEFS.map((d) => {
+      const p = ringPct(r, d);
+      return `<li><i style="background:${d.color}"></i><span class="ring-name">${d.label}</span>` +
+        `<b>${N.format(r[d.k])}${r[d.g] > 0 ? `<small>/${N.format(r[d.g])} ${d.unit}</small>` : `<small> ${d.unit}</small>`}</b>` +
+        `<span class="ring-pct${p >= 1 ? " done" : ""}">${r[d.g] > 0 ? `${N.format(Math.round(p * 100))} %` : "—"}</span></li>`;
+    }).join("") + `</ul>`;
+  }
+
+  function renderRingHist() {
+    const box = $("#ringHist"), sum = $("#ringSum");
+    if (!RINGS.size) { box.replaceChildren(); sum.replaceChildren(); return; }
+    const { start, end } = range();
+    const inRange = [...RINGS.values()].filter((r) => r.date >= start && r.date <= end);
+    // Calendrier des 42 derniers jours de la période, semaines du lundi au dimanche
+    const first = addDays(end, -41) > start ? addDays(end, -41) : start;
+    const lead = (toD(first).getUTCDay() + 6) % 7;
+    const heads = [1, 2, 3, 4, 5, 6, 0].map((i) => `<span class="rh-head">${WEEKDAYS[i].slice(0, 3)}</span>`).join("");
+    let cells = "<span></span>".repeat(lead);
+    for (let d = first; d <= end; d = addDays(d, 1)) {
+      const r = RINGS.get(d), n = toD(d).getUTCDate();
+      cells += r
+        ? `<button type="button" class="rh-day${d === state.ringDay ? " sel" : ""}" data-d="${d}" title="${frDate(d)}" aria-label="${frDate(d)}">${ringsSvg(r, 44, 5, 1)}<span>${n}</span></button>`
+        : `<span class="rh-day off" title="${frDate(d)}"><span>${n}</span></span>`;
+    }
+    box.innerHTML = `<div class="rh-grid">${heads}${cells}</div>`;
+    box.querySelectorAll("button[data-d]").forEach((b) => b.onclick = () => { state.ringDay = b.dataset.d; renderRingDay(); renderRingHist(); });
+
+    // Bilan de la période : part de jours où chaque anneau est fermé + meilleure série des trois fermés
+    const N = nf(0), n = inRange.length;
+    if (!n) { sum.innerHTML = `<p class="empty">${tr("Aucune donnée d'anneau sur cette période", "No ring data for this period")}</p>`; return; }
+    let best = 0, run = 0, prev = null;
+    for (const r of inRange) {
+      run = ringsClosed(r) ? (prev && addDays(prev, 1) === r.date ? run : 0) + 1 : 0;
+      prev = r.date; best = Math.max(best, run);
+    }
+    const all = inRange.filter(ringsClosed).length;
+    sum.innerHTML = RING_DEFS.map((d) => {
+      const c = inRange.filter((r) => r[d.g] > 0 && r[d.k] >= r[d.g]).length;
+      return `<div><i style="background:${d.color}"></i><span>${d.label}</span><b>${N.format(Math.round((100 * c) / n))} %</b><small>${tr("des jours · anneau fermé", "of days · ring closed")}</small></div>`;
+    }).join("") +
+      `<div><i class="all"></i><span>${tr("Les 3 fermés", "All 3 closed")}</span><b>${N.format(all)}</b><small>${tr(`jour${all > 1 ? "s" : ""} sur ${N.format(n)} · série max ${N.format(best)}`, `day${all > 1 ? "s" : ""} of ${N.format(n)} · best streak ${N.format(best)}`)}</small></div>`;
+  }
+
+  function renderRings() { renderRingDay(); renderRingHist(); }
+
   // ---------- Rendu global ----------
   function renderAll() {
     readColors();
@@ -669,6 +748,7 @@
       },
     });
     renderEcg();
+    renderRings();
     window.Coach?.render({ H, byDate, start, end, first: FIRST, ptxt: PERIOD_TXT[state.period], nf, frDate, hm });
   }
 
@@ -688,6 +768,7 @@
   }
   $("#selDay").onchange = (e) => { state.day = e.target.value; renderHrDay(); };
   $("#selNight").onchange = (e) => { state.night = e.target.value; renderHypno(); };
+  $("#selRingDay").onchange = (e) => { state.ringDay = e.target.value; renderRings(); };
   $("#selEcg").onchange = (e) => { state.ecg = +e.target.value; renderEcg(); };
   window.addEventListener("resize", () => { Object.values(charts).forEach((c) => c.resize()); sparkCharts.forEach((c) => c.resize()); });
 

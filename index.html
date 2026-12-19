@@ -188,6 +188,22 @@
     <aside class="coach" data-coach="ecg" aria-label="Débrief Électrocardiogramme"></aside>
     </section>
 
+    <section class="block" data-block="rings">
+    <h2 class="section-title">Anneaux d'activité</h2>
+    <div class="grid">
+      <article class="card" data-card="ringsDay">
+        <header><div><h3>Anneaux du jour</h3><p class="hint" id="ringInfo">comme dans Fitness, avec tes objectifs</p></div>
+          <select id="selRingDay" aria-label="Jour"></select></header>
+        <div class="rings-day" id="ringDay"></div>
+      </article>
+      <article class="card span-2" data-card="ringsHist">
+        <header><div><h3>Historique des anneaux</h3><p class="hint" id="ringHistInfo">clique un jour pour le voir à gauche</p></div></header>
+        <div class="rings-hist" id="ringHist"></div>
+        <div class="rings-sum" id="ringSum"></div>
+      </article>
+    </div>
+    </section>
+
     </div>
 
     <p class="hint disclaimer">Débriefs générés automatiquement à partir de repères généraux : ils aident à lire les tendances mais ne remplacent pas un avis médical.<br>Health Data Visualizer, par Honeyrik · <a href="LICENSE">licence MIT</a> · <a href="confidentialite.html">Confidentialité et avertissement</a></p>

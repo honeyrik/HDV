@@ -19,7 +19,7 @@ window.DemoData = (() => {
     const today = new Date(); today.setUTCHours(0, 0, 0, 0);
     const end = new Date(today.getTime() - 864e5); // la veille : dernier jour complet
     const start = new Date(end.getTime() - (DAYS - 1) * 864e5);
-    const daily = [], nights = [], hrIntraday = {}, bp = [];
+    const daily = [], nights = [], hrIntraday = {}, bp = [], rings = [];
 
     for (let i = 0; i < DAYS; i++) {
       const d = new Date(start.getTime() + i * 864e5), date = iso(d), t = i / DAYS;
@@ -102,6 +102,11 @@ window.DemoData = (() => {
         row.sleep = Math.round(asleep);
       }
       daily.push(row);
+      // Anneaux Activité : objectifs qui évoluent un peu, heures debout liées à l'activité du jour
+      rings.push({
+        date, move: row.activeEnergy, moveGoal: 400 + 50 * Math.floor(fit * 3), ex: row.exerciseMin, exGoal: 30,
+        stand: Math.max(2, Math.min(16, Math.round(7 + steps / 2200 + gauss() * 1.6))), standGoal: 12,
+      });
     }
 
     // ECG : trois enregistrements de 30 s à 512 Hz, rythme sinusal
@@ -121,7 +126,7 @@ window.DemoData = (() => {
     const now = new Date();
     return {
       generated: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
-      daily, nights, hrIntraday, ecgs, bp,
+      daily, nights, hrIntraday, ecgs, bp, rings,
       exportDate: `${iso(today)} 08:00:00`,
       profile: { birth: "1985-06", sex: "M" },
       source: "demo",

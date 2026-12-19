@@ -67,6 +67,9 @@ window.I18n = (() => {
     "Respiration": "Breathing", "Débrief Respiration": "Breathing summary", "Oxygène sanguin (SpO₂)": "Blood oxygen (SpO₂)", "% · normal : 95–100 %": "% · normal: 95–100%",
     "Fréquence respiratoire": "Respiratory rate", "respirations / min · normal : 12–20": "breaths / min · normal: 12–20",
     "Électrocardiogramme": "Electrocardiogram", "Débrief Électrocardiogramme": "Electrocardiogram summary",
+    "Anneaux d'activité": "Activity rings",
+    "Anneaux du jour": "Today's rings", "comme dans Fitness, avec tes objectifs": "like in Fitness, with your goals",
+    "Historique des anneaux": "Rings history", "clique un jour pour le voir à gauche": "click a day to see it on the left",
     // Pied de page
     "Débriefs générés automatiquement à partir de repères généraux : ils aident à lire les tendances mais ne remplacent pas un avis médical.": "Summaries are generated automatically from general reference values: they help you read trends but do not replace medical advice.",
     "Health Data Visualizer, par Honeyrik ·": "Health Data Visualizer, by Honeyrik ·",
